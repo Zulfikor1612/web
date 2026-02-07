@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataViz Pro - Визуализация данных</title>
+    
+    <!-- Подключение Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Подключение наших стилей -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Иконка сайта -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAXklEQVQ4T+3SMQqAIBAA0Qf1M2oJhIbuBv5OkBAcJfSB4oYWgf8xLZ+5+OAVAIiI6c9IJ4s6WdzJ8jtZfieluHlz2I1rgW7sL65w/gE3BvBNC7M2Y9D7B0l9Wyl8KqJtAAAAAElFTkSuQmCC">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="container">
+            <h1 class="site-title">📊 Визуализация данных</h1>
+            <p class="site-subtitle">Интерактивный дашборд для анализа информации</p>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="container">
+        <!-- Панель управления -->
+        <section class="controls">
+            <div class="control-group">
+                <label for="chart-type">Тип графика:</label>
+                <select id="chart-type" class="control-select">
+                    <option value="line">Линейный график</option>
+                    <option value="bar">Столбчатая диаграмма</option>
+                    <option value="horizontalBar">Горизонтальные столбцы</option>
+                    <option value="pie">Круговая диаграмма</option>
+                    <option value="doughnut">Кольцевая диаграмма</option>
+                    <option value="radar">Радарная диаграмма</option>
+                    <option value="polarArea">Полярная диаграмма</option>
+                    <option value="scatter">Точечная диаграмма</option>
+                    <option value="bubble">Пузырьковая диаграмма</option>
+                    <option value="area">Площадной график</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="data-filter">Фильтр данных:</label>
+                <select id="data-filter" class="control-select">
+                    <option value="all">Все данные</option>
+                    <option value="2023">2023 год</option>
+                    <option value="2024">2024 год</option>
+                </select>
+            </div>
+            
+            <button id="update-btn" class="btn btn-primary">
+                Обновить график
+            </button>
+            
+            <button id="add-data-btn" class="btn btn-secondary">
+                Добавить данные
+            </button>
+            
+            <button id="delete-all-btn" class="btn btn-danger">
+                Удалить все данные
+            </button>
+        </section>
+
+        <!-- Сетка графиков -->
+        <section class="dashboard-grid">
+            <!-- Основной график -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2 class="chart-title">Динамика показателей</h2>
+                    <span class="chart-subtitle">За период 2023-2024 гг.</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="main-chart"></canvas>
+                </div>
+                <div class="chart-footer">
+                    <span id="chart-info">Данные загружаются...</span>
+                </div>
+            </div>
+
+            <!-- Дополнительная статистика -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Среднее значение</h3>
+                    <p class="stat-value" id="avg-value">0</p>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Максимум</h3>
+                    <p class="stat-value" id="max-value">0</p>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Минимум</h3>
+                    <p class="stat-value" id="min-value">0</p>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Всего записей</h3>
+                    <p class="stat-value" id="total-count">0</p>
+                </div>
+            </div>
+
+            <!-- Второй график -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h2 class="chart-title">Распределение по категориям</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="pie-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секция загрузки данных -->
+        <section class="data-section">
+            <h2>Загрузка данных</h2>
+            <div class="upload-area">
+                <input type="file" id="data-upload" accept=".json,.csv" class="upload-input">
+                <label for="data-upload" class="upload-label">
+                    📁 Загрузить файл (JSON или CSV)
+                </label>
+                <p class="upload-hint">Поддерживаются JSON и CSV файлы с данными</p>
+            </div>
+            
+            <div class="data-actions">
+                <button id="random-data-btn" class="btn btn-secondary">
+                    Случайные данные
+                </button>
+                <button id="load-sample-btn" class="btn btn-secondary">
+                    Пример данных
+                </button>
+                <button id="export-btn" class="btn btn-secondary">
+                    Экспорт данных
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Подвал сайта -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 Дашборд визуализации данных | Создано с помощью Chart.js</p>
+        </div>
+    </footer>
+
+    <!-- Модальное окно добавления данных -->
+    <div class="modal" id="data-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить данные</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="data-form">
+                    <div class="form-group">
+                        <label for="data-label">Название:</label>
+                        <input type="text" id="data-label" placeholder="Например: Январь 2024" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="data-value">Значение:</label>
+                        <input type="number" id="data-value" placeholder="Введите число" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="data-category">Категория:</label>
+                        <select id="data-category" required>
+                            <option value="sales">Продажи</option>
+                            <option value="marketing">Маркетинг</option>
+                            <option value="development">Разработка</option>
+                            <option value="support">Поддержка</option>
+                            <option value="finance">Финансы</option>
+                            <option value="hr">HR</option>
+                            <option value="operations">Операции</option>
+                            <option value="production">Производство</option>
+                            <option value="logistics">Логистика</option>
+                            <option value="it">IT</option>
+                            <option value="research">Исследования</option>
+                            <option value="quality">Качество</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="data-color">Цвет:</label>
+                        <input type="color" id="data-color" value="#3b82f6">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <button type="button" class="btn btn-secondary modal-close">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Удалить все данные?</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить все данные? Это действие нельзя отменить.</p>
+                <p>Будет удалено: <span id="delete-count">0</span> записей</p>
+                <div class="form-actions">
+                    <button id="confirm-delete" class="btn btn-danger">Да, удалить</button>
+                    <button type="button" class="btn btn-secondary modal-close">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключение нашего JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
